@@ -1,7 +1,7 @@
 # <img height="80" align="right" src="https://raw.githubusercontent.com/zane-lang/logos/refs/heads/main/coda/coda.svg" alt="Coda logo" /> <br> Coda
 
-Coda is a small configuration format that is easy to read and easy to write by
-hand. It is the format of [Zane](https://github.com/zane-lang/zane)'s project
+Coda is a small configuration format that is optimized for readability.
+It is the format of [Zane](https://github.com/zane-lang/zane)'s project
 files (`zane.coda`, `zane-lock.coda`), but nothing in it is specific to Zane:
 this repository is a standalone C++ library with bindings for Python, C,
 OCaml and Crystal.
