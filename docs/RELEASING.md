@@ -15,8 +15,15 @@ version such as `3.0.1` or `v3.0.1`. The workflow:
 
 Publishing does not wait for step 6, because GitHub is often short of macOS
 runners. When step 6 fails, the run is marked as failed although the release is
-out. If a macOS wheel is broken, yank the release on PyPI, delete the wheel from
-the GitHub release, and release a new version with the fix.
+out. If a macOS wheel is broken:
+
+- If the `Publish` job has not started, cancel the run and check that neither
+  PyPI nor GitHub has the release.
+- If the release is out, yank it on PyPI and delete the wheel from the GitHub
+  release. When the wheel fails because of its native library, delete that
+  architecture's `libcoda_ffi-*-macos` files too, which hold the same build.
+
+Then release a new version with the fix.
 
 You do not need to edit the version, commit, tag, or push locally. If the version
 was already updated on `main`, the workflow creates only the tag.
@@ -35,8 +42,10 @@ must already exist, and its version must match `project.version` in
 `pyproject.toml` at the commit the tag points to.
 
 If PyPI publishing succeeded but GitHub release creation failed, create the
-GitHub release from the existing tag and attach the saved run artifacts;
-publishing that version to PyPI again is not supported.
+GitHub release from the existing tag and attach the saved run artifacts. First
+check the result of step 6 for that run, and leave out the files of a broken
+macOS wheel.
+Publishing that version to PyPI again is not supported.
 
 Manual tag pushes still work, but the tag version must match `pyproject.toml`.
 The jobs that prepare and publish a release are serialized, so two runs cannot
