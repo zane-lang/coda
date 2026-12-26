@@ -8,9 +8,14 @@ version such as `3.0.1` or `v3.0.1`. The workflow:
 3. Pushes the version commit and annotated `v` tag atomically to `main`.
 4. Builds the platform wheels and native libraries from that exact commit:
    Linux (glibc and musl), Windows and macOS, each for x86-64 and AArch64.
-5. Installs each macOS wheel on a macOS runner of its architecture and parses
+5. Publishes to PyPI and creates a GitHub release with generated notes and assets.
+6. Installs each macOS wheel on a macOS runner of its architecture and parses
    a document with it, since Linux, where they are built, cannot load them.
-6. Publishes to PyPI and creates a GitHub release with generated notes and assets.
+
+Publishing does not wait for step 6, because GitHub is often short of macOS
+runners. When step 6 fails, the run is marked as failed although the release is
+out. If a macOS wheel is broken, yank the release on PyPI and release a new
+version with the fix.
 
 You do not need to edit the version, commit, tag, or push locally. If the version
 was already updated on `main`, the workflow creates only the tag.
@@ -33,4 +38,5 @@ GitHub release from the existing tag and attach the saved run artifacts;
 publishing that version to PyPI again is not supported.
 
 Manual tag pushes still work, but the tag version must match `pyproject.toml`.
-Releases are serialized so two runs cannot publish concurrently.
+The jobs that prepare and publish a release are serialized, so two runs cannot
+publish concurrently.

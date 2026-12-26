@@ -16,11 +16,6 @@ on:
     tags:
       - "v*"
 
-# Serialize releases, including manual dispatches and manually pushed tags.
-concurrency:
-  group: coda-release
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -28,6 +23,13 @@ jobs:
   prepare:
     name: Prepare release
     runs-on: ubuntu-latest
+    # Serialize releases, including manual dispatches and manually pushed tags.
+    # `prepare` and `publish` each hold the group, and the run does not, since it
+    # can stay open for hours after its release while a macOS job waits for a
+    # runner.
+    concurrency:
+      group: coda-release
+      cancel-in-progress: false
     permissions:
       contents: write
     outputs:
@@ -183,9 +185,11 @@ jobs:
             dist/**/*.dll
             dist/**/*.lib
 
-  # ── Check the macOS wheels on macOS before anything is published ─────────────
+  # ── Check the macOS wheels on macOS ──────────────────────────────────────────
   # Their libraries are cross-built on Linux, which cannot load them, so each
-  # wheel is installed and used on the system it is for.
+  # wheel is installed and used on the system it is for. GitHub is often short of
+  # macOS runners, so `publish` does not wait for this job. A failure marks the
+  # run as failed after the release is out.
   test-macos-wheels:
     name: Test macOS wheel (${{ matrix.arch }})
     needs: [prepare, build-wheels]
@@ -227,8 +231,11 @@ jobs:
   # ── Publish to PyPI and create a GitHub Release ───────────────────────────────
   publish:
     name: Publish
-    needs: [prepare, build-wheels, test-macos-wheels]
+    needs: [prepare, build-wheels]
     runs-on: ubuntu-latest
+    concurrency:
+      group: coda-release
+      cancel-in-progress: false
     environment: release
     permissions:
       contents: write
