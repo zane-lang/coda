@@ -30,6 +30,8 @@ jobs:
     concurrency:
       group: coda-release
       cancel-in-progress: false
+      # Without it, a newly queued job cancels the job that already waits.
+      queue: max
     permissions:
       contents: write
     outputs:
@@ -236,6 +238,8 @@ jobs:
     concurrency:
       group: coda-release
       cancel-in-progress: false
+      # Without it, a newly queued job cancels the job that already waits.
+      queue: max
     environment: release
     permissions:
       contents: write

@@ -9,8 +9,9 @@ version such as `3.0.1` or `v3.0.1`. The workflow:
 4. Builds the platform wheels and native libraries from that exact commit:
    Linux (glibc and musl), Windows and macOS, each for x86-64 and AArch64.
 5. Publishes to PyPI and creates a GitHub release with generated notes and assets.
-6. Installs each macOS wheel on a macOS runner of its architecture and parses
-   a document with it, since Linux, where they are built, cannot load them.
+6. In parallel with step 5, installs each macOS wheel on a macOS runner of its
+   architecture and parses a document with it, since Linux, where they are built,
+   cannot load them.
 
 Publishing does not wait for step 6, because GitHub is often short of macOS
 runners. When step 6 fails, the run is marked as failed although the release is
