@@ -14,8 +14,8 @@ version such as `3.0.1` or `v3.0.1`. The workflow:
 
 Publishing does not wait for step 6, because GitHub is often short of macOS
 runners. When step 6 fails, the run is marked as failed although the release is
-out. If a macOS wheel is broken, yank the release on PyPI and release a new
-version with the fix.
+out. If a macOS wheel is broken, yank the release on PyPI, delete the wheel from
+the GitHub release, and release a new version with the fix.
 
 You do not need to edit the version, commit, tag, or push locally. If the version
 was already updated on `main`, the workflow creates only the tag.
